@@ -43,6 +43,7 @@ const Navbar = () => {
   const isHome = location.pathname === '/';
   const isHospitals = location.pathname.startsWith('/hospitals');
   const isAdmin = location.pathname === '/admin';
+  const isProfile = location.pathname === '/profile';
 
   return (
     <motion.nav
@@ -103,7 +104,15 @@ const Navbar = () => {
 
               <div className="h-5 w-px bg-gray-200 mx-1" />
 
-              <div className="flex items-center gap-2 pl-1">
+              <Link
+                to="/profile"
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition border ${
+                  isProfile
+                    ? 'bg-sky-50 border-sky-200'
+                    : 'border-transparent hover:bg-sky-50/70 hover:border-sky-100'
+                }`}
+                title="View Profile & Change Password"
+              >
                 <div className="w-8 h-8 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-800 font-bold text-xs shadow-2xs">
                   {user.name?.[0]?.toUpperCase() || 'U'}
                 </div>
@@ -113,7 +122,7 @@ const Navbar = () => {
                   </span>
                   <RoleBadge role={user.role} />
                 </div>
-              </div>
+              </Link>
 
               <button
                 onClick={handleLogout}
@@ -174,6 +183,14 @@ const Navbar = () => {
               </div>
 
               <Link
+                to="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="block px-3 py-2.5 rounded-xl font-bold text-sm text-sky-800 hover:bg-sky-50"
+              >
+                👤 My Profile & Password
+              </Link>
+
+              <Link
                 to="/hospitals"
                 onClick={() => setMenuOpen(false)}
                 className="block px-3 py-2.5 rounded-xl font-bold text-sm text-sky-800 hover:bg-sky-50"
@@ -200,6 +217,14 @@ const Navbar = () => {
             </>
           ) : (
             <>
+              <Link
+                to="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="block px-3 py-2.5 rounded-xl font-bold text-sm text-sky-800 hover:bg-sky-50"
+              >
+                👤 My Profile & Password
+              </Link>
+
               <Link
                 to="/hospitals"
                 onClick={() => setMenuOpen(false)}

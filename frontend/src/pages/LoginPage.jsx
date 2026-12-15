@@ -35,7 +35,7 @@ const LoginPage = () => {
         navigate('/hospitals');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password. Try a demo account below.');
+      setError(err.response?.data?.message || err.message || 'Invalid email or password. Try a demo account below.');
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ const LoginPage = () => {
         navigate('/hospitals');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Demo login failed');
+      setError(err.response?.data?.message || err.message || 'Demo login failed');
     } finally {
       setLoading(false);
     }

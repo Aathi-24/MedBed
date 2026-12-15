@@ -7,7 +7,32 @@ const getInitialDB = () => {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.hospitals) && parsed.hospitals.length > 0) {
+        // Migrate legacy seeded users that had placeholder "hashed" passwords
+        let migrated = false;
+        if (Array.isArray(parsed.users)) {
+          parsed.users = parsed.users.map((u) => {
+            if (u.password === 'hashed') {
+              const seedMatch = (defaultData.users || []).find(
+                (su) => su._id === u._id || su.email?.toLowerCase() === u.email?.toLowerCase()
+              );
+              if (seedMatch) {
+                migrated = true;
+                return { ...u, password: seedMatch.password };
+              }
+            }
+            return u;
+          });
+        } else {
+          parsed.users = defaultData.users || [];
+          migrated = true;
+        }
+        if (migrated) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
     } catch (e) {
       console.error('Error parsing stored database, resetting to default', e);
     }
@@ -207,21 +232,15 @@ export const localDB = {
 
   loginDemoUser: (email, password) => {
     const db = getInitialDB();
-    const user = (db.users || []).find((u) => u.email.toLowerCase() === email.toLowerCase());
-    if (!user) {
-      // Fallback create mock session
-      return {
-        _id: 'usr_' + Date.now(),
-        name: email.split('@')[0],
-        email,
-        role: email.includes('driver') ? 'ambulance' : email.includes('admin') || email.includes('ganga') || email.includes('kmch') || email.includes('psg') ? 'hospital' : 'user',
-        token: 'demo_token_' + Date.now(),
-        hospitalId: db.hospitals?.[0] || null
-      };
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const user = (db.users || []).find((u) => u.email?.toLowerCase() === normalizedEmail);
+
+    if (!user || user.password !== password) {
+      throw new Error('Invalid email or password.');
     }
 
     const hospital = user.hospitalId
-      ? db.hospitals.find((h) => h._id === user.hospitalId) || db.hospitals[0]
+      ? db.hospitals.find((h) => h._id === user.hospitalId) || null
       : null;
 
     return {
@@ -230,27 +249,72 @@ export const localDB = {
       email: user.email,
       role: user.role,
       hospitalId: hospital,
+      createdAt: user.createdAt,
       token: 'jwt_demo_token_' + user._id
     };
   },
 
-  registerUser: ({ name, email, role = 'user', hospitalId = null }) => {
+  registerUser: ({ name, email, password, role = 'user', hospitalId = null }) => {
     const db = getInitialDB();
+    const normalizedEmail = (email || '').trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
+      throw new Error('Email and password are required.');
+    }
+
+    const existing = (db.users || []).find((u) => u.email?.toLowerCase() === normalizedEmail);
+    if (existing) {
+      throw new Error('An account with this email already exists. Please sign in.');
+    }
+
     const hospital = hospitalId ? db.hospitals.find((h) => h._id === hospitalId) || null : null;
-    const newUser = {
+    const now = new Date().toISOString();
+    const newUserRecord = {
       _id: 'usr_' + Date.now(),
-      name,
-      email,
+      name: (name || '').trim(),
+      email: normalizedEmail,
+      password,
       role,
-      hospitalId: hospital?._id || hospitalId,
-      token: 'jwt_demo_token_' + Date.now()
+      hospitalId: hospital?._id || hospitalId || null,
+      avatar: '',
+      createdAt: now,
+      updatedAt: now
     };
-    db.users = [newUser, ...(db.users || [])];
+    db.users = [...(db.users || []), newUserRecord];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
     return {
-      ...newUser,
-      hospitalId: hospital || null
+      _id: newUserRecord._id,
+      name: newUserRecord.name,
+      email: newUserRecord.email,
+      role: newUserRecord.role,
+      hospitalId: hospital || null,
+      createdAt: newUserRecord.createdAt,
+      token: 'jwt_demo_token_' + newUserRecord._id
     };
+  },
+
+  changePassword: (userId, currentPassword, newPassword) => {
+    const db = getInitialDB();
+    const users = db.users || [];
+    const idx = users.findIndex((u) => u._id === userId);
+    if (idx === -1) {
+      throw new Error('User account not found.');
+    }
+    if (users[idx].password !== currentPassword) {
+      throw new Error('Current password is incorrect.');
+    }
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+    users[idx] = {
+      ...users[idx],
+      password: newPassword,
+      updatedAt: new Date().toISOString()
+    };
+    db.users = users;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    return { message: 'Password updated successfully.' };
   }
 };
 

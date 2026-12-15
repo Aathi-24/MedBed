@@ -1133,7 +1133,7 @@
     {
       "name": "Karthik (Citizen / Patient)",
       "email": "karthik@medbed.com",
-      "password": "hashed",
+      "password": "user123",
       "role": "user",
       "hospitalId": null,
       "avatar": "",
@@ -1145,7 +1145,7 @@
     {
       "name": "Senthil (108 Ambulance Dispatcher)",
       "email": "driver@medbed.com",
-      "password": "hashed",
+      "password": "driver123",
       "role": "ambulance",
       "hospitalId": null,
       "avatar": "",
@@ -1157,7 +1157,7 @@
     {
       "name": "Ganga Hospital Admin",
       "email": "ganga@medbed.com",
-      "password": "hashed",
+      "password": "hospital123",
       "role": "hospital",
       "hospitalId": "6ac4b1192d2b8a6ef0a5dbbc",
       "avatar": "",
@@ -1169,7 +1169,7 @@
     {
       "name": "KMCH Admin",
       "email": "kmch@medbed.com",
-      "password": "hashed",
+      "password": "hospital123",
       "role": "hospital",
       "hospitalId": "6ac4b1192d2b8a6ef0a5dbbd",
       "avatar": "",
@@ -1181,7 +1181,7 @@
     {
       "name": "PSG Hospitals Admin",
       "email": "psg@medbed.com",
-      "password": "hashed",
+      "password": "hospital123",
       "role": "hospital",
       "hospitalId": "6ac4b1192d2b8a6ef0a5dbbe",
       "avatar": "",
@@ -1193,7 +1193,7 @@
     {
       "name": "Sri Ramakrishna Admin",
       "email": "ramakrishna@medbed.com",
-      "password": "hashed",
+      "password": "hospital123",
       "role": "hospital",
       "hospitalId": "6ac4b1192d2b8a6ef0a5dbbf",
       "avatar": "",

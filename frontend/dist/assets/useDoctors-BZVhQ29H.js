@@ -1,4 +1,4 @@
-import{c as h,r as c}from"./index-BqGf29OF.js";import{d as v,e as m,f as w,h as A,i as x}from"./hospitalService-CxUMO_HL.js";/**
+import{c as h,r as c}from"./index-3XJG8VMX.js";import{d as v,e as m,f as w,h as A,i as x}from"./hospitalService-CoTl-G0L.js";/**
  * @license lucide-react v0.303.0 - ISC
  *
  * This source code is licensed under the ISC license.

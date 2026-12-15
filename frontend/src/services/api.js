@@ -14,9 +14,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401
+// Handle 401 and HTML SPA fallback responses (e.g. Firebase Hosting rewrite)
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    const contentType = res.headers?.['content-type'] || '';
+    if (
+      typeof res.data === 'string' &&
+      (contentType.includes('text/html') || res.data.trimStart().startsWith('<'))
+    ) {
+      return Promise.reject(new Error('API unavailable: received HTML fallback'));
+    }
+    return res;
+  },
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('medbed_token');

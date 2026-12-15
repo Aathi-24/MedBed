@@ -61,11 +61,27 @@ export const AuthProvider = ({ children }) => {
       return data;
     } catch (err) {
       // Fallback to localDB for Firebase Hosting / offline support
-      const fallbackData = localDB.registerUser({ name, email, role, hospitalId });
+      const fallbackData = localDB.registerUser({ name, email, password, role, hospitalId });
       localStorage.setItem('medbed_token', fallbackData.token);
       localStorage.setItem('medbed_user', JSON.stringify(fallbackData));
       setUser(fallbackData);
       return fallbackData;
+    }
+  };
+
+  const changePassword = async (currentPassword, newPassword) => {
+    if (!user?._id) {
+      throw new Error('You must be signed in to change your password.');
+    }
+    try {
+      const { data } = await api.put('/auth/password', { currentPassword, newPassword });
+      return data;
+    } catch (err) {
+      // Only fall back to localDB when the backend API is unreachable / unavailable
+      if (err.response && err.response.status >= 400 && err.response.status < 500 && err.response.status !== 404) {
+        throw err;
+      }
+      return localDB.changePassword(user._id, currentPassword, newPassword);
     }
   };
 
@@ -95,6 +111,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         register,
+        changePassword,
         updateUser,
         isHospital,
         isAmbulance,

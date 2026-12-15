@@ -84,7 +84,7 @@ const RegisterPage = () => {
         navigate('/hospitals');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please check your details.');
+      setError(err.response?.data?.message || err.message || 'Registration failed. Please check your details.');
     } finally {
       setLoading(false);
     }

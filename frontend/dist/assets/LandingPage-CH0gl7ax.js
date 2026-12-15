@@ -1,4 +1,4 @@
-import{c as O,u as F,a as K,r as z,j as e,m as r,M as W,L,S as E,A as P,C as _}from"./index-BqGf29OF.js";import{P as $}from"./PageTransition-DXZAGGt1.js";import{u as I}from"./useHospitals-Bj4hPYhQ.js";import{U as G}from"./users-BtnLpC_M.js";import{C as U}from"./chevron-right-CFqicRlH.js";import"./hospitalService-CxUMO_HL.js";/**
+import{c as O,u as F,a as K,r as z,j as e,m as r,M as W,L,S as E,A as P,C as _}from"./index-3XJG8VMX.js";import{P as $}from"./PageTransition-DIFG_cRZ.js";import{u as I}from"./useHospitals-B1tmkdPL.js";import{U as G}from"./users-CKnuEQEA.js";import{C as U}from"./chevron-right-C6U-oXoN.js";import"./hospitalService-CoTl-G0L.js";/**
  * @license lucide-react v0.303.0 - ISC
  *
  * This source code is licensed under the ISC license.
